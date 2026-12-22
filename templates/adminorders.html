@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Orders</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/static/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar store-nav px-3 py-2">
+      <div class="container-fluid">
+        <span class="navbar-brand">My Store Admin</span>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/index" class="btn btn-info">Back to Products</a>
+          <a href="/logout" class="btn btn-outline-light">Logout</a>
+        </div>
+      </div>
+    </nav>
+    <div class="container my-4 narrow">
+      <h3 class="mb-3">All Customer Orders</h3>
+      {% for i in data %}
+      <div class="card order-card mb-4">
+        <div class="card-header">
+          <div class="row g-2">
+            <div class="col-6 col-md-2"><small>Order placed</small><div>{{i[4]}}</div></div>
+            <div class="col-6 col-md-2"><small>Total</small><div>Rs. {{'%.2f'|format(i[2])}}</div></div>
+            <div class="col-6 col-md-4"><small>Customer</small><div>{{i[9]}} ({{i[10]}})</div></div>
+            <div class="col-6 col-md-4 text-md-end">
+              <small>Order # {{i[0]}}</small>
+              <form action="/orderdetails" method="POST">
+            <input type="hidden" name="oid" value="{{i[0]}}" />
+            <button type="submit" class="btn btn-link p-0">View order details</button>
+          </form>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <span class="badge status mb-2">{{i[3]}}</span>
+              <p class="mb-1">Expected date: {{i[5]}}</p>
+              <p>Delivery date: {{i[6] or '-'}}</p>
+              <p class="mb-1"><strong>Delivery address:</strong> {{i[7]}}</p>
+              <p class="mb-0"><strong>Billing address:</strong> {{i[8]}}</p>
+            </div>
+            <div class="col-md-4">
+              <form action="/updateorderstatus" method="POST">
+                <input type="hidden" name="oid" value="{{i[0]}}" />
+                <select name="orderstatus" class="form-select mb-2">
+                  {% for s in ['Pending','Confirmed','Processing','Shipped','Out for Delivery','Delivered','Cancelled'] %}
+                  <option value="{{s}}" {% if i[3] == s %}selected{% endif %}>{{s}}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary w-100">Update</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% if not data %}<div class="panel p-4 text-center"><h5>No orders yet.</h5></div>{% endif %}
+    </div>
+  </body>
+</html>

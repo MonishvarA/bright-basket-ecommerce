@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Product</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/static/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="panel form-box p-4">
+      <h2 class="text-center mb-3">Add Product</h2>
+      <form action="/addproduct" method="POST" enctype="multipart/form-data">
+        <input type="text" name="pname" class="form-control mb-3" placeholder="Enter Product Name" required />
+        <input type="number" name="price" class="form-control mb-3" placeholder="Enter Price" step="0.01" required />
+        <input type="number" name="offer_price" class="form-control mb-3" placeholder="Enter Offer Price" step="0.01" required />
+        <input type="file" name="image" class="form-control mb-3" accept="image/*" required />
+        <button type="submit" class="btn btn-primary w-100">Add Product</button>
+      </form>
+      <a href="/index" class="btn btn-info w-100 mt-2">Back</a>
+    </div>
+  </body>
+</html>

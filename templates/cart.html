@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Cart</title>
+    <script src="https://code.jquery.com/jquery-4.1.0.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/static/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar store-nav px-3 py-2">
+      <div class="container-fluid">
+        <span class="navbar-brand">My Store</span>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/user" class="btn btn-info">Back</a>
+          <a href="/orders" class="btn btn-info">My Orders</a>
+          <span class="btn btn-primary">Cart <span class="badge count" id="d">{{session.get('cart',0)}}</span></span>
+          <a href="/logout" class="btn btn-outline-light">Logout</a>
+        </div>
+      </div>
+    </nav>
+    <div class="container my-4">
+      <div class="row g-3 align-items-start">
+        <div class="col-lg-9">
+          <div class="panel p-3 p-md-4">
+            <h3 class="pb-2 border-bottom">Shopping Cart</h3>
+            {% for k in data %}
+            <div class="d-flex gap-3 py-3 border-bottom" id="row{{k[0]}}">
+              <img class="item-img" src="/static/images/{{k[9]}}" alt="Product" />
+              <div class="flex-grow-1">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-1">
+                  <h5 class="mb-1">{{k[6]}}</h5>
+                  <div class="offer-price">Rs. <span class="price">{{k[8]}}</span></div>
+                </div>
+                <p class="stock mb-2">In stock</p>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <div class="qty-box d-inline-flex align-items-center">
+                    <button class="btn btn-sm" onclick="updatecart('{{k[0]}}','minus')">-</button>
+                    <span class="qty px-3" id="qty{{k[0]}}">{{k[3]}}</span>
+                    <button class="btn btn-sm" onclick="updatecart('{{k[0]}}','plus')">+</button>
+                  </div>
+                  <button class="btn btn-link p-0" onclick="removecart('{{k[0]}}')">Delete</button>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+            <h4 id="empty" class="py-4 mb-0 text-center" style="display: none">Your cart is empty</h4>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div id="totalbox" class="panel p-3">
+            <div class="d-flex justify-content-between"><span>Subtotal</span><span>Rs. <span id="subtotal">0</span></span></div>
+            <div class="d-flex justify-content-between"><span>Tax (5%)</span><span>Rs. <span id="tax">0</span></span></div>
+            <hr />
+            <div class="d-flex justify-content-between fs-5 fw-bold mb-3"><span>Total</span><span>Rs. <span id="total">0</span></span></div>
+            <a href="/checkout" id="placeorder" class="btn btn-primary w-100">Place Order</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script>
+    $(document).ready(function () {
+      calculate = () => {
+        var prices = document.querySelectorAll(".price");
+        var qtys = document.querySelectorAll(".qty");
+        var subtotal = 0;
+        for (var x = 0; x < prices.length; x++) {
+          subtotal = subtotal + prices[x].innerHTML * qtys[x].innerHTML;
+        }
+        var tax = subtotal * 0.05;
+        document.querySelector("#subtotal").innerHTML = subtotal.toFixed(2);
+        document.querySelector("#tax").innerHTML = tax.toFixed(2);
+        document.querySelector("#total").innerHTML = (subtotal + tax).toFixed(2);
+        if (prices.length == 0) {
+          document.querySelector("#empty").style.display = "block";
+          document.querySelector("#totalbox").style.display = "none";
+        } else {
+          document.querySelector("#empty").style.display = "none";
+          document.querySelector("#totalbox").style.display = "block";
+        }
+      };
+      updatecart = (i, action) => {
+        $.post({
+          url: "/updatecart",
+          data: { usercartid: i, action: action },
+          success: function (res) {
+            if (res == "removed") {
+              document.querySelector("#row" + i).remove();
+              calculate();
+              getcount();
+            } else if (res != "failed") {
+              document.querySelector("#qty" + i).innerHTML = res;
+              calculate();
+            }
+          }
+        });
+      };
+      removecart = (i) => {
+        $.post({
+          url: "/removecart",
+          data: { usercartid: i },
+          success: function (res) {
+            if (res == "success") {
+              document.querySelector("#row" + i).remove();
+              calculate();
+              getcount();
+            }
+          }
+        });
+      };
+      getcount = () => {
+        $.get({ url: "/getcartcount", success: function (res) { document.querySelector("#d").innerHTML = res; } });
+      };
+      calculate();
+    });
+  </script>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/static/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar store-nav px-3 py-2">
+      <div class="container-fluid">
+        <span class="navbar-brand">My Store</span>
+        <div class="d-flex flex-wrap gap-2">
+          {% if session.get('role') == 'admin' %}
+            <a href="/adminorders" class="btn btn-info">Back to Orders</a>
+          {% else %}
+            <a href="/orders" class="btn btn-info">Back to My Orders</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+    <div class="container my-4 narrow">
+      <div class="panel p-3 p-md-4">
+        <h3 class="mb-3">Order #{{oid}} Details</h3>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <tr><th>Product ID</th><th>Product</th><th>Quantity</th><th>Price</th><th>Tax</th><th>Total</th></tr>
+            {% for i in data %}
+            <tr><td>{{i[2]}}</td><td>{{i[7]}}</td><td>{{i[3]}}</td><td>Rs. {{'%.2f'|format(i[4])}}</td><td>Rs. {{'%.2f'|format(i[5])}}</td><td>Rs. {{'%.2f'|format(i[6])}}</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
